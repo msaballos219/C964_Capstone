@@ -1,7 +1,7 @@
 # Data Dictionary
 
 Project: Does anti-pluralist party strength predict a decline in press freedom?
-Last updated: December 2, 2026
+Last updated: December 7, 2026
 
 ## Unit of analysis
 
@@ -20,26 +20,27 @@ All variables below except RSF come from the single V-Dem v16 file. The DSP disi
 
 ## How to read the columns
 
+- **Clean name**: the column name in data_clean/ and the database, set by COLUMN_MAP in src/build_dataset.py. Media and context names read in the positive direction (higher = better), matching the "Higher means" column.
 - **Scale**: "0-1 index" means 0 is lowest and 1 is highest. "Latent (about -4 to +4)" means an expert-coded indicator converted by V-Dem's measurement model to an interval scale centered near 0.
 - **Higher means**: which direction is "better" for democracy and free media. Values are stored in their original direction; only the dashboard flips labels.
 - **Years** and **countries** are what the v16 file actually contains (checked December 2, 2026), not what the codebook states.
 
 ## Identifiers
 
-| Variable | Description | Type |
-| --- | --- | --- |
-| country_name | Country name | Text |
-| country_text_id | Three-letter country code used as the join key | Text |
-| country_id | V-Dem numeric country ID | Integer |
-| year | Calendar year | Integer |
+| Clean name | V-Dem variable | Description | Type |
+| --- | --- | --- | --- |
+| `country` | country_name | Country name | Text |
+| `iso3` | country_text_id | Three-letter country code used as the join key | Text |
+| `vdem_id` | country_id | V-Dem numeric country ID | Integer |
+| `year` | year | Calendar year | Integer |
 
 ## Outcome (what we predict)
 
-| Variable | Description | Scale | Higher means | Years | Countries (1990+) |
-| --- | --- | --- | --- | --- | --- |
-| v2x_freexp_altinf | Freedom of Expression and Alternative Sources of Information index. Combines government media censorship, harassment of journalists, media self-censorship, media bias, critical media, range of media perspectives, freedom of discussion (men, women) and academic and cultural freedom. Described in this project as "media freedom and freedom of expression." | 0-1 index | More free | 1789-2025 | 181 |
-| v2x_freexp_altinf_codelow | Lower bound of the uncertainty range for the outcome | 0-1 | | 1789-2025 | 181 |
-| v2x_freexp_altinf_codehigh | Upper bound of the uncertainty range for the outcome | 0-1 | | 1789-2025 | 181 |
+| Clean name | V-Dem variable | Description | Scale | Higher means | Years | Countries (1990+) |
+| --- | --- | --- | --- | --- | --- | --- |
+| `media_freedom` | v2x_freexp_altinf | Freedom of Expression and Alternative Sources of Information index. Combines government media censorship, harassment of journalists, media self-censorship, media bias, critical media, range of media perspectives, freedom of discussion (men, women) and academic and cultural freedom. Described in this project as "media freedom and freedom of expression." | 0-1 index | More free | 1789-2025 | 181 |
+| `media_freedom_low` | v2x_freexp_altinf_codelow | Lower bound of the uncertainty range for the outcome | 0-1 | | 1789-2025 | 181 |
+| `media_freedom_high` | v2x_freexp_altinf_codehigh | Upper bound of the uncertainty range for the outcome | 0-1 | | 1789-2025 | 181 |
 
 The prediction label (decline of 0.05 or more within 3 years) is built from this variable in Phase 3.
 
@@ -47,26 +48,26 @@ The prediction label (decline of 0.05 or more within 3 years) is built from this
 
 Each is a component of the outcome index. Used at the origin year and as past trends (never future values).
 
-| Variable | Question (V-Dem codebook) | Scale | Higher means | Years |
-| --- | --- | --- | --- | --- |
-| v2mecenefm | Does the government directly or indirectly attempt to censor the print or broadcast media? | Latent | Less censorship | 1789-2025 |
-| v2meharjrn | Are journalists harassed (threatened, arrested, imprisoned, beaten or killed) for legitimate work? | Latent | Less harassment | 1789-2025 |
-| v2meslfcen | Is there self-censorship among journalists on politically sensitive issues? | Latent | Less self-censorship | 1789-2025 |
-| v2mebias | Is there media bias against opposition parties or candidates? | Latent | Less bias | 1789-2025 |
-| v2mecrit | Are major print and broadcast outlets critical of the government? | Latent | More critical | 1789-2025 |
-| v2merange | Do major outlets represent a wide range of political perspectives? | Latent | Wider range | 1789-2025 |
+| Clean name | V-Dem variable | Question (V-Dem codebook) | Scale | Higher means | Years |
+| --- | --- | --- | --- | --- | --- |
+| `censorship_freedom` | v2mecenefm | Does the government directly or indirectly attempt to censor the print or broadcast media? | Latent | Less censorship | 1789-2025 |
+| `harassment_freedom` | v2meharjrn | Are journalists harassed (threatened, arrested, imprisoned, beaten or killed) for legitimate work? | Latent | Less harassment | 1789-2025 |
+| `self_censorship_freedom` | v2meslfcen | Is there self-censorship among journalists on politically sensitive issues? | Latent | Less self-censorship | 1789-2025 |
+| `media_fairness` | v2mebias | Is there media bias against opposition parties or candidates? | Latent | Less bias | 1789-2025 |
+| `crit_media` | v2mecrit | Are major print and broadcast outlets critical of the government? | Latent | More critical | 1789-2025 |
+| `perspective_range` | v2merange | Do major outlets represent a wide range of political perspectives? | Latent | Wider range | 1789-2025 |
 
 ## Party-strength features (H1)
 
 V-Dem party-system indices, built by V-Dem from V-Party anti-pluralism scores weighted by seat share.
 
-| Variable | Description | Scale | Higher means | Years | Countries (1990+) |
-| --- | --- | --- | --- | --- | --- |
-| v2xpas_democracy | Party-System Democracy Index: commitment to democratic norms across all parties in the lower chamber | 0-1 | **More democratic** (less anti-pluralist) | 1970-2019 | 174 |
-| v2xpas_democracy_government | Governing parties' seat-weighted anti-pluralism | 0-1 | **More anti-pluralist** (see warning) | 1970-2019 | 167 |
-| v2xpas_democracy_opposition | Opposition parties' seat-weighted anti-pluralism | 0-1 | **More anti-pluralist** (see warning) | 1970-2019 | 175 |
+| Clean name | V-Dem variable | Description | Scale | Higher means | Years | Countries (1990+) |
+| --- | --- | --- | --- | --- | --- | --- |
+| `party_system_democracy` | v2xpas_democracy | Party-System Democracy Index: commitment to democratic norms across all parties in the lower chamber | 0-1 | **More democratic** (less anti-pluralist) | 1970-2019 | 174 |
+| `gov_antiplural` | v2xpas_democracy_government | Governing parties' seat-weighted anti-pluralism | 0-1 | **More anti-pluralist** (see warning) | 1970-2019 | 167 |
+| `opp_antiplural` | v2xpas_democracy_opposition | Opposition parties' seat-weighted anti-pluralism | 0-1 | **More anti-pluralist** (see warning) | 1970-2019 | 175 |
 
-**Direction warning.** The codebook describes all three as "democracy" indices where higher means more democratic. In the v16 data, the government and opposition columns instead equal the seat-weighted anti-pluralism of those parties (correlation 1.0 with a hand calculation from V-Party), so higher means MORE anti-pluralist. Examples: Hungary 2018 government = 0.895 (Fidesz anti-pluralism 0.906); Germany 2017 government = 0.046. The whole-system index does run as documented (correlation -0.955 with seat-weighted anti-pluralism). In the clean data these two columns will be renamed `gov_antiplural` and `opp_antiplural` to avoid confusion.
+**Direction warning.** The codebook describes all three as "democracy" indices where higher means more democratic. In the v16 data, the government and opposition columns instead equal the seat-weighted anti-pluralism of those parties (correlation 1.0 with a hand calculation from V-Party), so higher means MORE anti-pluralist. Examples: Hungary 2018 government = 0.895 (Fidesz anti-pluralism 0.906); Germany 2017 government = 0.046. The whole-system index does run as documented (correlation -0.955 with seat-weighted anti-pluralism). In the clean data these two columns are named `gov_antiplural` and `opp_antiplural` to avoid confusion.
 
 **Election years only.** Values exist only in lower-chamber election years (for example, the US has 2010, 2012, 2014, 2016, 2018). They are carried forward until the next election, and end in 2019.
 
@@ -74,18 +75,18 @@ V-Dem party-system indices, built by V-Dem from V-Party anti-pluralism scores we
 
 ## Disinformation features (H2, strict definition)
 
-| Variable | Question (DSP codebook) | Scale | Higher means | Years | Countries |
-| --- | --- | --- | --- | --- | --- |
-| v2smgovdom | How often do the government and its agents use social media to spread misleading viewpoints or false information to their own population? | Latent | **Less** disinformation | 2000-2025 | 179 |
-| v2smpardom | How often do major political parties and candidates spread false information to their own population? | Latent | **Less** disinformation | 2000-2025 | 179 |
+| Clean name | V-Dem variable | Question (DSP codebook) | Scale | Higher means | Years | Countries |
+| --- | --- | --- | --- | --- | --- | --- |
+| `government_integrity` | v2smgovdom | How often do the government and its agents use social media to spread misleading viewpoints or false information to their own population? | Latent | **Less** disinformation | 2000-2025 | 179 |
+| `party_integrity` | v2smpardom | How often do major political parties and candidates spread false information to their own population? | Latent | **Less** disinformation | 2000-2025 | 179 |
 
 ## Context features (both models)
 
-| Variable | Question | Scale | Higher means | Years | Countries |
-| --- | --- | --- | --- | --- | --- |
-| v2smpolhate | How often do major political parties use hate speech? | Latent | Less hate speech | 2000-2025 | 179 |
-| v2smpolsoc | How polarized is society on major political issues? | Latent | **Less** polarization | 2000-2025 | 179 |
-| v2x_polyarchy | Electoral Democracy Index | 0-1 index | More democratic | 1789-2025 | 181 |
+| Clean name | V-Dem variable | Question | Scale | Higher means | Years | Countries |
+| --- | --- | --- | --- | --- | --- | --- |
+| `party_speech_integrity` | v2smpolhate | How often do major political parties use hate speech? | Latent | Less hate speech | 2000-2025 | 179 |
+| `polarization_low` | v2smpolsoc | How polarized is society on major political issues? | Latent | **Less** polarization | 2000-2025 | 179 |
+| `electoral_democracy` | v2x_polyarchy | Electoral Democracy Index | 0-1 index | More democratic | 1789-2025 | 181 |
 
 ## Cross-check (not used by the model)
 
