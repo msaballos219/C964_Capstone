@@ -1,0 +1,1 @@
+CREATE UNIQUE INDEX idx_country_year ON country_year (iso3, year);
