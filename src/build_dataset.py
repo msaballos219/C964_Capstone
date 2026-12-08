@@ -18,6 +18,9 @@ VDEM_CSV = "V-Dem-CY-Full+Others-v16.csv"  # The file name inside of the zip
 
 START_YEAR = 1990
 
+PARTY_COLS = ["party_system_democracy", "gov_antiplural", "opp_antiplural"]
+MAX_CARRY_YEARS = 5  # How many years to carry forward party system democracy and anti-pluralist scores
+PARTY_LAST_YEAR = 2019  # Last year to carry forward party system democracy and anti-pluralist scores
 # Keys are the columns being read and dictionary handles rename. 
 # Must be kept in sync with docs/data_dictionary.md
 
@@ -61,7 +64,11 @@ COLUMN_MAP = {
 
 
 def load_vdem(zip_path: Path = VDEM_ZIP, csv_name: str = VDEM_CSV) -> pd.DataFrame:
-    """Read selected v-Dem cols from zip, rename, and keep years from START_YEAR onward."""
+    """Read the selected V-Dem columns from the zip and rename them.
+
+    Loads all years; filtering to START_YEAR happens after party values are
+    carried forward (see start_year_filter).
+    """
     if not zip_path.exists():
         raise FileNotFoundError(
             f"Missing {zip_path}. Download it as instructed in data_raw/README.md."
@@ -81,10 +88,59 @@ def load_vdem(zip_path: Path = VDEM_ZIP, csv_name: str = VDEM_CSV) -> pd.DataFra
         with z.open(csv_name) as f:
             df = pd.read_csv(f, usecols=wanted, low_memory=False)
     df = df.rename(columns=COLUMN_MAP)
-    df = df[df["year"] >= START_YEAR].reset_index(drop=True)
+
 
     # Put the columns in the same order as COLUMN_MAP
     return df[list(COLUMN_MAP.values())]
+
+
+def start_year_filter(df: pd.DataFrame) -> pd.DataFrame:
+    """Filter the dataframe to only include rows from START_YEAR onward."""
+    return df[df["year"] >= START_YEAR].reset_index(drop=True)
+
+def carry_forward_party_system(df: pd.DataFrame, cols: list[str], max_years: int, last_year: int) -> pd.DataFrame:
+    """Fill each country's years between elections with its most recent election's party scores.
+
+    Values come from the last election year as a set, so a score that was missing
+    at that election (for example, no government formed) stays missing. Values
+    are carried at most `max_years` after the election and never past `last_year`.
+
+    Adds two columns:
+        last_election         year of the election the party values come from
+        years_since_election  year - last_election
+    """
+    # Sort by country and year so filling runs forward in time within each country
+    df = df.sort_values(by=["iso3", "year"]).reset_index(drop=True)
+    original_order = list(df.columns)
+
+    # An election year is any year with at least one party score
+    is_election = df[cols].notna().any(axis=1)
+
+    # Most recent election year for every row, never crossing between countries
+    df["last_election"] = df["year"].where(is_election)
+    df["last_election"] = df.groupby("iso3")["last_election"].ffill()
+
+    # Copy all party scores from that election together
+    elections = (df.loc[is_election, ["iso3", "year"] + cols]
+                 .rename(columns={"year": "last_election"}))
+    df = df.drop(columns=cols).merge(elections, on=["iso3", "last_election"], how="left")
+
+    # Age of the values, then blank out values that are too old or past the data's end
+    df["years_since_election"] = df["year"] - df["last_election"]
+    too_old = (df["years_since_election"] > max_years) | (df["year"] > last_year)
+    df.loc[too_old, cols + ["last_election", "years_since_election"]] = pd.NA
+
+    # Whole-number years that allow missing values (capital-I Int64)
+    df["last_election"] = df["last_election"].astype("Int64")
+    df["years_since_election"] = df["years_since_election"].astype("Int64")
+
+    # Restore the original column order, with the two new columns after the party scores
+    insert_at = max(original_order.index(c) for c in cols) + 1
+    new_order = (original_order[:insert_at]
+                 + ["last_election", "years_since_election"]
+                 + original_order[insert_at:])
+    return df[new_order]
+
 
 def summarize(df: pd.DataFrame) -> None:
     """Print a quick overview"""
@@ -99,6 +155,8 @@ def summarize(df: pd.DataFrame) -> None:
 
 def main() -> None:
     df = load_vdem()
+    df = carry_forward_party_system(df, PARTY_COLS, MAX_CARRY_YEARS, PARTY_LAST_YEAR)
+    df = start_year_filter(df)
     summarize(df)
 
 

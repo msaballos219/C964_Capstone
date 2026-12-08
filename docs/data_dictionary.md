@@ -1,7 +1,7 @@
 # Data Dictionary
 
 Project: Does anti-pluralist party strength predict a decline in press freedom?
-Last updated: December 7, 2026
+Last updated: December 8, 2026
 
 ## Unit of analysis
 
@@ -66,10 +66,12 @@ V-Dem party-system indices, built by V-Dem from V-Party anti-pluralism scores we
 | `party_system_democracy` | v2xpas_democracy | Party-System Democracy Index: commitment to democratic norms across all parties in the lower chamber | 0-1 | **More democratic** (less anti-pluralist) | 1970-2019 | 174 |
 | `gov_antiplural` | v2xpas_democracy_government | Governing parties' seat-weighted anti-pluralism | 0-1 | **More anti-pluralist** (see warning) | 1970-2019 | 167 |
 | `opp_antiplural` | v2xpas_democracy_opposition | Opposition parties' seat-weighted anti-pluralism | 0-1 | **More anti-pluralist** (see warning) | 1970-2019 | 175 |
+| `last_election` | (derived) | Year of the election the party values come from | Year | | 1990-2019 | |
+| `years_since_election` | (derived) | Current year minus `last_election` (0 to 5) | Whole number | Older party values | 1990-2019 | |
 
 **Direction warning.** The codebook describes all three as "democracy" indices where higher means more democratic. In the v16 data, the government and opposition columns instead equal the seat-weighted anti-pluralism of those parties (correlation 1.0 with a hand calculation from V-Party), so higher means MORE anti-pluralist. Examples: Hungary 2018 government = 0.895 (Fidesz anti-pluralism 0.906); Germany 2017 government = 0.046. The whole-system index does run as documented (correlation -0.955 with seat-weighted anti-pluralism). In the clean data these two columns are named `gov_antiplural` and `opp_antiplural` to avoid confusion.
 
-**Election years only.** Values exist only in lower-chamber election years (for example, the US has 2010, 2012, 2014, 2016, 2018). They are carried forward until the next election, and end in 2019.
+**Election years only.** Values exist only in lower-chamber election years (for example, the US has 2010, 2012, 2014, 2016, 2018). `carry_forward_party_system` copies all three scores from the most recent election as a set, for at most 5 years after it and never past 2019. Countries or years with no election in that window stay missing.
 
 **Reliability.** Political pluralism, the most heavily weighted part of the anti-pluralism index, had convergence problems in V-Party because experts disagreed strongly in several countries.
 
@@ -111,4 +113,3 @@ V-Dem party-system indices, built by V-Dem from V-Party anti-pluralism scores we
 | decline_3y | 1 if v2x_freexp_altinf falls by 0.05 or more between year t and year t+3, else 0 |
 | decline_3y_strict | Same with a 0.10 threshold (robustness check) |
 | Trend features | Change in each feature over the previous 3 years |
-| years_since_election | Years since the party-system values were last updated |
