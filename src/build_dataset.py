@@ -1,13 +1,12 @@
 """
 Build clean country-year dataset from V-Dem v16 file.
 """
+import sqlite3
 import zipfile
-
+from datetime import datetime, timezone
 from pathlib import Path
 
 import pandas as pd
-import sqlite3
-from datetime import datetime, timezone
 
 
 # Constants
@@ -281,7 +280,13 @@ def summarize(df: pd.DataFrame) -> None:
     print(df[df["iso3"] == "USA"].tail(3).to_string(index=False))
 
 def save_outputs(df: pd.DataFrame, csv_path: Path = CLEAN_CSV, db_path: Path = DB_PATH, table_name: str = TABLE_NAME) -> None:
-    """Save the cleaned dataframe to CSV and SQLite database. After writing table to db, add index."""
+    """Save the cleaned table to CSV and to a SQLite database.
+
+    The database gets two tables:
+        country_year  the cleaned data, with a unique index on (iso3, year)
+        build_info    one row recording the source file, version, build time,
+                      row count and year range
+    """
     # Ensure the output directory exists
     csv_path.parent.mkdir(parents=True, exist_ok=True)
 

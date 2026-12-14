@@ -1,0 +1,1 @@
+Derived from the Varieties of Democracy (V-Dem) Dataset, modified by src/build_dataset.py, and licensed under CC BY-SA 4.0.
